@@ -1,0 +1,337 @@
+               Shooping Service Booking OOPs Concept
+
+com.wipro.ecs.entity
+CartItem.java
+
+package com.wipro.ecs.entity;
+public class CartItem {
+	private String productId;
+	private int quantity;
+	public CartItem(String productId, int quantity) {
+		super();
+		this.productId = productId;
+		this.quantity = quantity;
+	}
+	public String getProductId() {
+		return productId;
+	}
+	public void setProductId(String productId) {
+		this.productId = productId;
+	}
+	public int getQuantity() {
+		return quantity;
+	}
+	public void setQuantity(int quantity) {
+		this.quantity = quantity;
+	}
+}
+
+Order.java
+
+package com.wipro.ecs.entity;
+import java.util.ArrayList;
+public class Order {
+	private String orderId;
+	private String userId;
+	private ArrayList<CartItem> items;
+	private double totalAmount;
+	public Order(String orderId, String userId, ArrayList<CartItem> items, double totalAmount) {
+		super();
+		this.orderId = orderId;
+		this.userId = userId;
+		this.items = items;
+		this.totalAmount = totalAmount;
+	}
+	public String getOrderId() {
+		return orderId;
+	}
+	public void setOrderId(String orderId) {
+		this.orderId = orderId;
+	}
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	public ArrayList<CartItem> getItems() {
+		return items;
+	}
+	public void setItems(ArrayList<CartItem> items) {
+		this.items = items;
+	}
+	public double getTotalAmount() {
+		return totalAmount;
+}
+	public void setTotalAmount(double totalAmount) {
+		this.totalAmount = totalAmount;
+	}
+
+}
+Product.java
+
+package com.wipro.ecs.entity;
+public class Product {
+	private String productId;
+	private String productName;
+	private double price;
+	private int stock;
+	public Product(String productId, String productName, double price, int stock) {
+		super();
+		this.productId = productId;
+		this.productName = productName;
+		this.price = price;
+		this.stock = stock;
+	}
+	public String getProductId() {
+		return productId;
+	}
+	public void setProductId(String productId) {
+		this.productId = productId;
+	}
+	public String getProductName() {
+		return productName;
+	}
+	public void setProductName(String productName) {
+		this.productName = productName;
+	}
+	public double getPrice() {
+		return price;
+	}
+	public void setPrice(double price) {
+		this.price = price;
+	}
+	public int getStock() {
+		return stock;
+	}
+	public void setStock(int stock) {
+		this.stock = stock;
+	}
+}
+
+User.java
+
+package com.wipro.ecs.entity;
+public class User {
+	private String userId;
+	private String name;
+	private String contactNumber;
+	public User(String userId, String name, String contactNumber) {
+		super();
+		this.userId = userId;
+		this.name = name;
+		this.contactNumber = contactNumber;
+	}
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
+	public String getContactNumber() {
+		return contactNumber;
+	}
+	public void setContactNumber(String contactNumber) {
+		this.contactNumber = contactNumber;
+	}
+}
+
+com.wipro.ecs.util
+InvalidUserException.java
+
+package com.wipro.ecs.util;
+import java.util.Arrays;
+public class InvalidUserException extends Exception {
+	@Override
+	public String toString() {
+		return "Invalid User";
+	}
+}
+OrderNotFoundException.java
+
+package com.wipro.ecs.util;
+public class OrderNotFoundException extends Exception {
+	@Override
+public String toString() {
+		return "Order not found";
+	}
+}
+
+OrderOperationException.java
+
+package com.wipro.ecs.util;
+public class OrderOperationException extends Exception {
+	@Override
+	public String toString() {
+		return "Invalid order operation";
+	}
+}
+
+OutOfStockException.java
+
+package com.wipro.ecs.util;
+public class OutOfStockException extends Exception {
+	@Override
+	public String toString() {
+		return "Product Out Of Stock";
+	}
+}
+
+
+ProductNotFoundException.java
+
+package com.wipro.ecs.util;
+public class ProductNotFoundException extends Exception {
+	@Override
+	public String toString() {
+		return "Product not avialable";
+	}	
+}
+
+com.wipro.ecs.service
+ShoppingService.java
+
+package com.wipro.ecs.service;
+import com.wipro.ecs.entity.*;
+import com.wipro.ecs.util.*;
+import java.util.ArrayList;
+public class ShoppingService {
+	private ArrayList<User> users;
+	private ArrayList<Product> products;
+	private ArrayList<Order> orders;
+	public ShoppingService(ArrayList<User> users, ArrayList<Product> products, ArrayList<Order> orders) {
+		this.users = users;
+		this.products = products;
+		this.orders = orders;
+	}
+	public boolean validateUser(String userId) throws InvalidUserException {
+		for (User u : users) {
+			if (u.getUserId().equals(userId)) {
+				return true;
+			}
+		}
+		throw new InvalidUserException();
+	}
+	public Product findProduct(String productId) throws ProductNotFoundException {
+		for (Product p : products) {
+			if (p.getProductId().equals(productId)) {
+				return p;
+			}
+		}
+		throw new ProductNotFoundException();
+	}
+	public void checkStock(String productId, int quantity) throws OutOfStockException    
+{
+		for (Product p : products) {
+			if (p.getProductId().equals(productId)) {
+				if (p.getStock() >= quantity) {
+					System.out.println("stock are aviable");
+					return;
+				}
+			} // System.out.println("stock are aviable");
+		}
+		throw new OutOfStockException();
+	}
+	public Order placeOrder(String userId, ArrayList<CartItem> cart) throws Exception {
+		if (cart.isEmpty()) {
+			throw new OrderOperationException();
+		}
+		validateUser(userId);
+		double total = 0;
+		// findProduct(p.getProductId());
+		for (CartItem c : cart) {
+			Product p = findProduct(c.getProductId());
+			checkStock(c.getProductId(), c.getQuantity());
+			total = total + (p.getPrice() * c.getQuantity());
+			p.setStock(p.getStock() - c.getQuantity());
+		}
+		String orderId = "O" + (orders.size() + 1);
+		Order o = new Order(orderId, userId, cart, total);
+		orders.add(o);
+		return o;
+		// public String verifiesproduct(int ProductId,ArrayList<CartItem> cart) {
+		// for(CartItem c:cart) {
+		// if(c.getItems().equals(cart));
+		// }
+		// for(Product p : products) {
+		// if(p.getProductId().equals(productId));
+		// }
+		// return "verified"
+	}
+	private double calculateTotal(ArrayList<CartItem> cart) throws ProductNotFoundException {
+		double total = 0;
+		for (CartItem c : cart) {
+			Product p = findProduct(c.getProductId());
+			total = total + (p.getPrice() * c.getQuantity());
+		}
+		return total;
+	}
+	public void cancelOrder(String orderId) throws OrderNotFoundException {
+		for (Order o : orders) {
+			if (o.getOrderId().equals(orderId)) {
+				orders.remove(o);
+				return;
+			}
+		}
+		throw new OrderNotFoundException();
+	}
+public void printUserOrders(String userId) {
+		// Product findProduct()
+		for (Order o : orders) {
+			if (o.getUserId().equals(userId)) {
+				System.out.println(o.getOrderId());
+				// System.out.println(o.getOrderId());
+				System.out.println(o.getTotalAmount());
+				// System.out.println(o.getOrderId());
+				// System.out.println(o.getIteams());
+			}
+		}
+	}
+}
+
+com.wipro.ecs.main
+Main.java
+
+package com.wipro.ecs.main;
+import java.util.ArrayList;
+import com.wipro.ecs.entity.*;
+import com.wipro.ecs.service.ShoppingService;
+import com.wipro.ecs.util.*;
+public class Main {
+	public static void main(String[] args) {
+		ArrayList<User> users = new ArrayList<>();
+		 users.add(new User("U001", "Akash", "9876543210"));
+		 users.add(new User("U002", "Riya", "9123456780"));
+		 ArrayList<Product> products = new ArrayList<>();
+		 products.add(new Product("P101", "Laptop", 55000.0, 5));
+		 products.add(new Product("P202", "Wireless Earbuds", 2500.0, 10));
+		 ArrayList<Order> orders = new ArrayList<>();
+		 ShoppingService service = new ShoppingService(users, products, orders);
+		 try {
+			 ArrayList<CartItem> cart = new ArrayList<>();
+			 cart.add(new CartItem("P101", 1));
+			 cart.add(new CartItem("P202", 2));
+			 Order o1 = service.placeOrder("U001", cart);
+			 System.out.println("Order Placed! ID: " + o1.getOrderId());
+			 System.out.println("\n--- User Orders (U001) ---");
+			 service.printUserOrders("U001");
+			 System.out.println("\nCancelling Order...");
+			 service.cancelOrder(o1.getOrderId());
+			 System.out.println("Order Cancelled!");
+		 } catch (InvalidUserException | ProductNotFoundException |
+				 OutOfStockException | OrderNotFoundException |
+				 OrderOperationException ex) {
+				 System.out.println(ex);
+				 }
+				 catch (Exception ex) {
+				 System.out.println("Unexpected Error: " + ex);
+				 }
+	 }
+
+	}
